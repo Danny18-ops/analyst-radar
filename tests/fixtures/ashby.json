@@ -1,0 +1,7 @@
+{"jobs":[
+ {"id":"5f1e","title":"Product Analyst","department":"Data","team":"Product Analytics","employmentType":"FullTime","location":"New York, NY","secondaryLocations":[{"location":"Remote (US)"}],"isRemote":false,"workplaceType":"Hybrid","isListed":true,"publishedAt":"2026-12-08T09:00:00.000+00:00","jobUrl":"https://jobs.ashbyhq.com/fincard/5f1e","applyUrl":"https://jobs.ashbyhq.com/fincard/5f1e/application",
+  "descriptionPlain":"Define product metrics, run A/B tests, write SQL and Python. 2+ years of experience. We sponsor visas for this role.",
+  "address":{"postalAddress":{"addressCountry":"United States","addressRegion":"New York","addressLocality":"New York"}},
+  "compensation":{"summaryComponents":[{"compensationType":"Salary","interval":"1 YEAR","currencyCode":"USD","minValue":120000,"maxValue":150000},{"compensationType":"EquityPercentage","interval":"NONE","currencyCode":null,"minValue":null,"maxValue":null}]}},
+ {"id":"hidden","title":"Data Analyst","isListed":false,"jobUrl":"https://jobs.ashbyhq.com/fincard/hidden","descriptionPlain":"x","location":"NY"}
+]}

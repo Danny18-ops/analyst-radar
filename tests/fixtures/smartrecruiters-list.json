@@ -1,0 +1,4 @@
+{"offset":0,"limit":100,"totalFound":2,"content":[
+ {"id":"744000165834689","name":"Financial Analyst, FP&A","releasedDate":"2026-12-07T20:16:57.415Z","location":{"city":"Sunnyvale","region":"CA","country":"us","remote":false,"hybrid":true,"fullLocation":"Sunnyvale, CA, United States"},"department":{"label":"Finance"},"typeOfEmployment":{"label":"Full-time"},"experienceLevel":{"label":"Associate"},"company":{"identifier":"MedDevice","name":"MedDevice Inc"}},
+ {"id":"744000165834690","name":"Facilities Technician","releasedDate":"2026-12-07T20:16:57.415Z","location":{"city":"Sunnyvale","region":"CA","country":"us"},"company":{"identifier":"MedDevice","name":"MedDevice Inc"}}
+]}

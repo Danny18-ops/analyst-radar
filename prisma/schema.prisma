@@ -1,0 +1,478 @@
+// Analyst Radar database schema (PostgreSQL).
+// Every externally-derived field on Job and Company can be traced through
+// FieldProvenance, SponsorshipEvidence or CompanySizeEvidence.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum WorkplaceType {
+  REMOTE
+  HYBRID
+  ONSITE
+  UNKNOWN
+}
+
+// Declaration order = sort order for "sponsorship first".
+enum SponsorshipStatus {
+  AVAILABLE
+  UNCERTAIN
+  NOT_MENTIONED
+  UNAVAILABLE
+}
+
+enum SourceKind {
+  ATS
+  JOB_BOARD
+  AGGREGATOR
+  GOVERNMENT
+  MOCK
+}
+
+enum SourceHealth {
+  OK
+  DEGRADED
+  FAILING
+  DISABLED
+  UNAVAILABLE
+}
+
+enum RunStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+enum Ownership {
+  PUBLIC
+  PRIVATE
+  GOVERNMENT
+  NONPROFIT
+  UNKNOWN
+}
+
+enum CompanyStage {
+  ESTABLISHED
+  GROWTH
+  EARLY
+  UNKNOWN
+}
+
+enum AppStage {
+  DISCOVERED
+  SAVED
+  APPLIED
+  REFERRAL_REQUESTED
+  RECRUITER_CONTACTED
+  INTERVIEW_SCHEDULED
+  REJECTED
+  OFFER
+  ARCHIVED
+}
+
+enum AlertChannel {
+  EMAIL
+  BROWSER
+  SLACK
+  DISCORD
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  name         String?
+  passwordHash String
+  role         Role            @default(USER)
+  createdAt    DateTime        @default(now())
+  preference   UserPreference?
+  savedJobs    SavedJob[]
+  applications Application[]
+  alerts       Alert[]
+  matchScores  MatchScore[]
+  auditLogs    AuditLog[]
+  categories   RoleCategory[]
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  degree             String   @default("MASTERS") // HIGH_SCHOOL|ASSOCIATE|BACHELORS|MASTERS|PHD
+  fieldOfStudy       String   @default("Computer Science")
+  yearsExperience    Float    @default(1)
+  needsSponsorship   Boolean  @default(true)
+  includeStaffing    Boolean  @default(false)
+  minEmployees       Int      @default(100) // 0 = any size
+  preferredLocations String[] @default([])
+  remoteOk           Boolean  @default(true)
+  minSalary          Int?
+  skills             String[] @default([])
+  resumeKeywords     String[] @default([])
+  excludedTitleTerms String[] @default([])
+  includedNicheTerms String[] @default([]) // e.g. "clinical" to opt back in to clinical analyst roles
+  updatedAt          DateTime @updatedAt
+}
+
+/// Configurable analyst role categories (global defaults have userId = null).
+model RoleCategory {
+  id            String   @id @default(cuid())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  priority      Int      @default(50) // 0-100, higher ranks first
+  enabled       Boolean  @default(true)
+  titlePatterns String[] // case-insensitive substrings or /regex/
+  keywords      String[] // description / skills keywords that strengthen relevance
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+model Company {
+  id                    String                @id @default(cuid())
+  name                  String
+  normalizedName        String                @unique
+  aliases               String[]              @default([])
+  website               String?
+  linkedinUrl           String?
+  careersUrl            String?
+  headquarters          String?
+  industry              String?
+  ownership             Ownership             @default(UNKNOWN)
+  stage                 CompanyStage          @default(UNKNOWN)
+  employeeMin           Int?
+  employeeMax           Int?
+  employeeConfidence    Float                 @default(0) // 0..1
+  isStaffing            Boolean               @default(false)
+  staffingReason        String?
+  staffingConfidence    Float                 @default(0)
+  sponsorshipNote       String?
+  recentAnalystOpenings Int                   @default(0) // relevant postings in the last 7 days (denormalized)
+  recentTotalOpenings   Int                   @default(0) // all tracked postings in the last 7 days
+  lastPostingAt         DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  jobs                  Job[]
+  sizeEvidence          CompanySizeEvidence[]
+  sponsorshipEvidence   SponsorshipEvidence[]
+  targets               SourceTarget[]
+}
+
+model CompanySizeEvidence {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sourceType  String // SEC_FILING | ANNUAL_REPORT | CAREER_PAGE | COMPANY_DB | SEED_ESTIMATE | USER
+  sourceUrl   String?
+  rawValue    String
+  employeeMin Int?
+  employeeMax Int?
+  confidence  Float
+  observedAt  DateTime @default(now())
+}
+
+model Source {
+  id                  String         @id @default(cuid())
+  key                 String         @unique
+  name                String
+  kind                SourceKind
+  enabled             Boolean        @default(false)
+  available           Boolean        @default(true) // false = interface only, no permitted access yet
+  requiresCredentials Boolean        @default(false)
+  health              SourceHealth   @default(DISABLED)
+  refreshIntervalSec  Int            @default(900)
+  rateLimitPerMin     Int            @default(30)
+  timestampAccuracy   String         @default("exact") // exact | day | approximate | none
+  limitations         String         @default("")
+  accessRequirements  String         @default("")
+  lastRunAt           DateTime?
+  lastSuccessAt       DateTime?
+  consecutiveFailures Int            @default(0)
+  lastError           String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  targets             SourceTarget[]
+  jobSources          JobSource[]
+  runs                RefreshRun[]
+}
+
+/// A specific board polled by a source, e.g. Greenhouse board token "airbnb".
+model SourceTarget {
+  id           String    @id @default(cuid())
+  sourceId     String
+  source       Source    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  companyId    String?
+  company      Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  boardToken   String
+  enabled      Boolean   @default(true)
+  lastRunAt    DateTime?
+  lastError    String?
+  lastJobCount Int?
+
+  @@unique([sourceId, boardToken])
+}
+
+model Job {
+  id                    String                @id @default(cuid())
+  companyId             String
+  company               Company               @relation(fields: [companyId], references: [id])
+  dedupKey              String                @unique
+  title                 String
+  normalizedTitle       String
+  location              String
+  city                  String?
+  state                 String?
+  country               String?
+  isUS                  Boolean               @default(false)
+  workplaceType         WorkplaceType         @default(UNKNOWN)
+  employmentType        String?
+  experienceLevel       String?
+  department            String?
+  salaryMin             Int?
+  salaryMax             Int?
+  salaryCurrency        String?
+  salaryInterval        String?
+  requiredDegree        String?
+  minYears              Float?
+  maxYears              Float?
+  description           String
+  descriptionSignature  String[]              @default([]) // minhash signature for near-duplicate detection
+  keySkills             String[]              @default([])
+  qualifications        String[]              @default([])
+  resumeKeywords        String[]              @default([])
+  applicationDeadline   DateTime?
+  postedAt              DateTime?
+  postedAtAccuracy      String                @default("exact")
+  firstSeenAt           DateTime              @default(now())
+  lastVerifiedAt        DateTime              @default(now())
+  isExpired             Boolean               @default(false)
+  expiredAt             DateTime?
+  roleCategory          String?
+  roleRelevance         Float                 @default(0)
+  isRelevant            Boolean               @default(false)
+  relevanceReasons      String[]              @default([])
+  excludedReason        String?
+  isDirectEmployer      Boolean               @default(true)
+  sponsorshipStatus     SponsorshipStatus     @default(NOT_MENTIONED)
+  sponsorshipConfidence Float                 @default(0)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  sources               JobSource[]
+  skills                JobSkill[]
+  sponsorshipEvidence   SponsorshipEvidence[]
+  savedBy               SavedJob[]
+  applications          Application[]
+  matchScores           MatchScore[]
+  dedupRecords          DedupRecord[]
+
+  @@index([postedAt])
+  @@index([companyId, postedAt])
+  @@index([isRelevant, isExpired, postedAt])
+}
+
+model JobSource {
+  id                  String    @id @default(cuid())
+  jobId               String
+  job                 Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sourceId            String
+  source              Source    @relation(fields: [sourceId], references: [id])
+  externalId          String
+  url                 String
+  canonicalUrl        String
+  applyUrl            String?
+  isCompanyCareerPage Boolean   @default(false)
+  isPreferred         Boolean   @default(false)
+  rawPostedAt         DateTime?
+  firstSeenAt         DateTime  @default(now())
+  lastSeenAt          DateTime  @default(now())
+  removedAt           DateTime?
+  raw                 Json?
+
+  @@unique([sourceId, externalId])
+  @@index([canonicalUrl])
+}
+
+model Skill {
+  id       String     @id @default(cuid())
+  name     String     @unique
+  category String
+  jobs     JobSkill[]
+}
+
+model JobSkill {
+  jobId    String
+  job      Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skillId  String
+  skill    Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  required Boolean @default(true)
+
+  @@id([jobId, skillId])
+}
+
+model SponsorshipEvidence {
+  id         String            @id @default(cuid())
+  jobId      String?
+  job        Job?              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  companyId  String?
+  company    Company?          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  status     SponsorshipStatus
+  confidence Float
+  sourceType String // JOB_DESCRIPTION | COMPANY_PAGE | HISTORICAL | USER
+  snippet    String
+  sourceUrl  String?
+  createdAt  DateTime          @default(now())
+}
+
+/// Where each field value came from.
+model FieldProvenance {
+  id         String   @id @default(cuid())
+  entityType String // Job | Company
+  entityId   String
+  field      String
+  value      String
+  sourceKey  String
+  sourceUrl  String?
+  observedAt DateTime @default(now())
+
+  @@unique([entityType, entityId, field, sourceKey])
+  @@index([entityType, entityId])
+}
+
+model DedupRecord {
+  id               String   @id @default(cuid())
+  jobId            String
+  job              Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  mergedSourceKey  String
+  mergedExternalId String
+  method           String // JOB_ID | CANONICAL_URL | KEY | DESCRIPTION_SIMILARITY
+  similarity       Float?
+  createdAt        DateTime @default(now())
+}
+
+model SavedJob {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, jobId])
+}
+
+model Application {
+  id               String             @id @default(cuid())
+  userId           String
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId            String
+  job              Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stage            AppStage           @default(DISCOVERED)
+  appliedAt        DateTime?
+  resumeVersion    String?
+  coverLetter      String?
+  referralContact  String?
+  recruiterContact String?
+  interviewDates   DateTime[]         @default([])
+  followUpAt       DateTime?
+  notes            String?
+  sourceUrl        String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  events           ApplicationEvent[]
+
+  @@unique([userId, jobId])
+}
+
+model ApplicationEvent {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  fromStage     AppStage?
+  toStage       AppStage
+  note          String?
+  createdAt     DateTime    @default(now())
+}
+
+model MatchScore {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  score       Int
+  breakdown   Json
+  explanation String
+  missing     String[] @default([])
+  computedAt  DateTime @default(now())
+
+  @@id([userId, jobId])
+  @@index([userId, score])
+}
+
+model Alert {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  channel         AlertChannel
+  target          String? // email address or webhook URL (stored server side only)
+  criteria        Json // { postedWithinMin, sponsorship, minEmployees, multiOpenings, keyword, location, minScore }
+  enabled         Boolean         @default(true)
+  lastTriggeredAt DateTime?
+  createdAt       DateTime        @default(now())
+  deliveries      AlertDelivery[]
+}
+
+model AlertDelivery {
+  id        String   @id @default(cuid())
+  alertId   String
+  alert     Alert    @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  jobId     String
+  status    String // SENT | FAILED | QUEUED_BROWSER | READ
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@unique([alertId, jobId])
+}
+
+model RefreshRun {
+  id           String    @id @default(cuid())
+  sourceId     String
+  source       Source    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  boardToken   String?
+  status       RunStatus @default(RUNNING)
+  attempt      Int       @default(1)
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  fetched      Int       @default(0)
+  created      Int       @default(0)
+  updated      Int       @default(0)
+  relevant     Int       @default(0)
+  expired      Int       @default(0)
+  excluded     Int       @default(0)
+  errorMessage String?
+
+  @@index([sourceId, startedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

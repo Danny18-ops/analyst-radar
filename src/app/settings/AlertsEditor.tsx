@@ -21,7 +21,8 @@ export function AlertsEditor({ alerts }: { alerts: A[] }) {
   const [msg, setMsg] = useState<string | null>(null);
   async function add(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const num = (k: string) => (fd.get(k) ? Number(fd.get(k)) : undefined);
     const body = {
       name: fd.get("name"), channel: fd.get("channel"), target: fd.get("target") || null,
@@ -29,7 +30,7 @@ export function AlertsEditor({ alerts }: { alerts: A[] }) {
     };
     const res = await fetch("/api/alerts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     setMsg(res.ok ? "Alert added" : (await res.json()).error ?? "Failed");
-    if (res.ok) { e.currentTarget.reset(); router.refresh(); }
+    if (res.ok) { form.reset(); router.refresh(); }
   }
   async function toggle(a: A) { await fetch(`/api/alerts/${a.id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabled: !a.enabled }) }); router.refresh(); }
   async function remove(a: A) { await fetch(`/api/alerts/${a.id}`, { method: "DELETE" }); router.refresh(); }

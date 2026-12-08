@@ -1,0 +1,10 @@
+[
+ {"id":"a1b2c3","text":"Business Intelligence Analyst","createdAt":1796716800000,"hostedUrl":"https://jobs.lever.co/lifesci/a1b2c3","applyUrl":"https://jobs.lever.co/lifesci/a1b2c3/apply","country":"US","workplaceType":"hybrid",
+  "categories":{"location":"Pleasanton, CA","allLocations":["Pleasanton, CA"],"team":"Commercial Analytics","department":"Analytics","commitment":"Full-Time"},
+  "descriptionPlain":"Join our analytics team supporting commercial operations.",
+  "lists":[{"text":"Requirements","content":"<li>3+ years of experience with SQL and Power BI</li><li>Bachelor's degree required</li>"}],
+  "additionalPlain":"Applicants must be authorized to work in the United States without the need for current or future visa sponsorship.",
+  "salaryRange":{"min":95000,"max":125000,"currency":"USD","interval":"per-year-salary"}},
+ {"id":"zz9","text":"Data Analyst","createdAt":1796716800000,"hostedUrl":"https://jobs.lever.co/lifesci/zz9","country":"HR","workplaceType":"remote",
+  "categories":{"location":"Croatia - Zagreb","allLocations":["Croatia - Zagreb"],"commitment":"Full-Time"},"descriptionPlain":"SQL and Python.","lists":[],"additionalPlain":""}
+]

@@ -27,7 +27,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap justify-between items-end gap-3">
-        <div><h1 className="text-xl font-bold">Companies</h1><p className="text-muted">Sorted by analyst postings in the last 7 days.</p></div>
+        <div><h1 className="h1">Companies</h1><p className="text-muted">Sorted by analyst postings in the last 7 days.</p></div>
         <form className="flex gap-2 flex-wrap" method="get">
           <input name="q" defaultValue={sp.q} placeholder="Company" className="input !w-40" />
           <input name="industry" defaultValue={sp.industry} placeholder="Industry (e.g. insurance)" className="input !w-52" />

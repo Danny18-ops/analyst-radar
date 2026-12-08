@@ -16,7 +16,7 @@ export default async function ExcludedPage({ searchParams }: { searchParams: Pro
   const now = new Date();
   return (
     <div className="grid gap-4">
-      <div><h1 className="text-xl font-bold">Excluded jobs (debug)</h1><p className="text-muted">Everything the classifiers filtered out, with the reason. Use this to tune categories and keywords in Settings.</p></div>
+      <div><h1 className="h1">Excluded jobs (debug)</h1><p className="text-muted">Everything the classifiers filtered out, with the reason. Use this to tune categories and keywords in Settings.</p></div>
       <div className="flex flex-wrap gap-2 text-[12.5px]">
         <Link href="/admin/excluded" className="btn !py-0.5">All</Link>
         {[["staffing", "Excluded staffing company"], ["excluded term", "Excluded title terms"], ["not in the US", "Non-US"], ["Not an analyst", "Not analyst"], ["without data", "Generic analyst"], ["Not a full-time", "Not full-time"]].map(([k, l]) => <Link key={k} href={`/admin/excluded?reason=${encodeURIComponent(k)}`} className="btn !py-0.5">{l}</Link>)}

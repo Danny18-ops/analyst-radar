@@ -17,7 +17,7 @@ export function CompanyEditForm({ company }: { company: C }) {
   return (
     <details className="mt-3">
       <summary className="cursor-pointer text-accent text-[13px]">Edit company / add size evidence</summary>
-      <form onSubmit={submit} className="grid grid-cols-2 gap-2 mt-2 text-[13px]">
+      <form onSubmit={submit} className="grid grid-cols-2 gap-2 mt-2 text-[14px]">
         <div><label className="lbl">Employees min</label><input name="employeeMin" type="number" className="input" /></div>
         <div><label className="lbl">Employees max</label><input name="employeeMax" type="number" className="input" /></div>
         <div className="col-span-2"><label className="lbl">Evidence source URL (10-K, annual report, careers page)</label><input name="evidenceUrl" className="input" /></div>

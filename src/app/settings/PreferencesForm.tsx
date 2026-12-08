@@ -29,7 +29,7 @@ export function PreferencesForm({ pref }: { pref: Pref }) {
     setMsg(p === "granted" ? "Browser notifications enabled. Add an alert with the Browser channel." : "Notifications were not allowed");
   }
   return (
-    <form onSubmit={submit} className="grid md:grid-cols-2 gap-3 text-[13px]">
+    <form onSubmit={submit} className="grid md:grid-cols-2 gap-3 text-[14px]">
       <div><label className="lbl">Highest degree</label><select name="degree" defaultValue={pref.degree} className="input"><option value="BACHELORS">Bachelor's</option><option value="MASTERS">Master's</option><option value="PHD">PhD</option></select></div>
       <div><label className="lbl">Field of study</label><input name="fieldOfStudy" defaultValue={pref.fieldOfStudy} className="input" /></div>
       <div><label className="lbl">Years of relevant experience</label><input name="yearsExperience" type="number" step="0.5" min={0} defaultValue={pref.yearsExperience} className="input" /></div>

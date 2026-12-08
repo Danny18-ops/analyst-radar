@@ -27,7 +27,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
       <div className="card p-4">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">{c.name}</h1>
+            <h1 className="h1">{c.name}</h1>
             <div className="flex flex-wrap gap-1.5 mt-1">
               <Badge>{sizeLabel(c.employeeMin, c.employeeMax)}</Badge>
               <Badge>{c.ownership.toLowerCase()}</Badge>
@@ -53,36 +53,36 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
 
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="card p-4">
-          <h2 className="font-semibold mb-2">Recent hiring activity {!large && <span className="text-muted font-normal text-[12px]">(shown for all sizes; spec highlights 500+)</span>}</h2>
+          <h2 className="h2 mb-2">Recent hiring activity {!large && <span className="text-muted font-normal text-[13px]">(shown for all sizes; spec highlights 500+)</span>}</h2>
           <table className="tbl"><thead><tr><th>Window</th><th>Analyst roles</th><th>All tracked roles</th></tr></thead><tbody>
             {activity.windows.map((w) => <tr key={w.label}><td>Past {w.label}</td><td>{w.relevant}</td><td>{w.total}</td></tr>)}
           </tbody></table>
           <p className="text-[13px] mt-2">{activity.expanding ? "Appears to be expanding hiring: " : "Hiring trend: "}{activity.expandingReason}.</p>
-          <p className="text-muted text-[12px]">“All tracked roles” counts analyst-like titles fetched from this company's board, not every opening the company has.</p>
+          <p className="text-muted text-[13px]">“All tracked roles” counts analyst-like titles fetched from this company's board, not every opening the company has.</p>
           <div className="grid grid-cols-2 gap-3 mt-3 text-[13px]">
             <div><h3 className="font-medium">Departments</h3><ul>{activity.departments.map((d) => <li key={d.name}>{d.name} ({d.count})</li>)}{!activity.departments.length && <li className="text-muted">—</li>}</ul></div>
             <div><h3 className="font-medium">Locations</h3><ul>{activity.locations.map((d) => <li key={d.name}>{d.name} ({d.count})</li>)}{!activity.locations.length && <li className="text-muted">—</li>}</ul></div>
           </div>
         </div>
         <div className="card p-4">
-          <h2 className="font-semibold mb-2">Company-size evidence</h2>
-          <ul className="grid gap-2 text-[13px]">
+          <h2 className="h2 mb-2">Company-size evidence</h2>
+          <ul className="grid gap-2 text-[14px]">
             {c.sizeEvidence.map((e) => (
-              <li key={e.id}><div>{e.rawValue}</div><div className="text-muted text-[12px]">{e.sourceType.replace(/_/g, " ").toLowerCase()} · confidence {(e.confidence * 100).toFixed(0)}% · {fmtDate(e.observedAt)}{e.sourceUrl && <> · <a className="underline" href={e.sourceUrl} target="_blank" rel="noopener noreferrer">source</a></>}</div></li>
+              <li key={e.id}><div>{e.rawValue}</div><div className="text-muted text-[13px]">{e.sourceType.replace(/_/g, " ").toLowerCase()} · confidence {(e.confidence * 100).toFixed(0)}% · {fmtDate(e.observedAt)}{e.sourceUrl && <> · <a className="underline" href={e.sourceUrl} target="_blank" rel="noopener noreferrer">source</a></>}</div></li>
             ))}
             {!c.sizeEvidence.length && <li className="text-muted">No size evidence yet. Add a figure from the company's annual report, 10-K or careers page.</li>}
           </ul>
           {user.role === "ADMIN" && <CompanyEditForm company={{ id: c.id, sponsorshipNote: c.sponsorshipNote, linkedinUrl: c.linkedinUrl, headquarters: c.headquarters, industry: c.industry, isStaffing: c.isStaffing, ownership: c.ownership, stage: c.stage }} />}
-          <div className="text-[12px] text-muted mt-3">Tracked boards: {c.targets.map((t) => `${t.source.name} (${t.boardToken})${t.lastError ? ` – error: ${t.lastError}` : ""}`).join("; ") || "none (discovered via an aggregator)"}</div>
+          <div className="text-[13px] text-muted mt-3">Tracked boards: {c.targets.map((t) => `${t.source.name} (${t.boardToken})${t.lastError ? ` – error: ${t.lastError}` : ""}`).join("; ") || "none (discovered via an aggregator)"}</div>
         </div>
       </div>
 
       <div className="card p-4">
-        <h2 className="font-semibold mb-2">Open roles we track ({jobs.length})</h2>
+        <h2 className="h2 mb-2">Open roles we track ({jobs.length})</h2>
         <table className="tbl"><thead><tr><th>Title</th><th>Location</th><th>Posted</th><th>Sponsorship</th><th>Match</th></tr></thead><tbody>
           {jobs.map((j) => (
             <tr key={j.id} className={j.isRelevant ? "" : "opacity-55"}>
-              <td><Link className="hover:text-accent" href={`/jobs/${j.id}`}>{j.title}</Link>{!j.isRelevant && <span className="text-muted text-[12px]"> · {j.excludedReason ?? "not relevant"}</span>}</td>
+              <td><Link className="hover:text-accent" href={`/jobs/${j.id}`}>{j.title}</Link>{!j.isRelevant && <span className="text-muted text-[13px]"> · {j.excludedReason ?? "not relevant"}</span>}</td>
               <td className="text-muted">{j.location}</td><td className="text-muted">{timeAgo(j.postedAt, now)}</td>
               <td><SponsorshipBadge status={j.sponsorshipStatus} /></td><td>{j.matchScores[0]?.score ?? "—"}</td>
             </tr>

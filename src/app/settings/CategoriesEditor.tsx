@@ -19,7 +19,7 @@ export function CategoriesEditor({ categories, canEdit }: { categories: Cat[]; c
   async function reclassify() { setMsg("Re-classifying…"); const r = await fetch("/api/settings/reclassify", { method: "POST" }); const j = await r.json(); setMsg(r.ok ? `Re-classified ${j.count} jobs` : "Failed"); router.refresh(); }
   const rows = [...categories, ...(canEdit ? [{ id: "", name: "", priority: 50, enabled: true, titlePatterns: [], keywords: [] }] : [])];
   return (
-    <div className="grid gap-2 text-[13px]">
+    <div className="grid gap-2 text-[14px]">
       {rows.map((c) => (
         <form key={c.id || "new"} onSubmit={(e) => { e.preventDefault(); save(c, e.currentTarget); }} className={`grid md:grid-cols-[180px_70px_1fr_1fr_auto] gap-2 items-start ${c.id ? "" : "border-t border-line pt-3"}`}>
           <input name="name" defaultValue={c.name} placeholder="New category" required disabled={!canEdit} className="input" />

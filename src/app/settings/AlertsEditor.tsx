@@ -36,11 +36,11 @@ export function AlertsEditor({ alerts }: { alerts: A[] }) {
   async function remove(a: A) { await fetch(`/api/alerts/${a.id}`, { method: "DELETE" }); router.refresh(); }
   async function test(a: A) { const r = await fetch(`/api/alerts/${a.id}/test`, { method: "POST" }); setMsg(r.ok ? "Test sent" : (await r.json()).error ?? "Test failed"); }
   return (
-    <div className="grid gap-3 text-[13px]">
+    <div className="grid gap-3 text-[14px]">
       <table className="tbl"><thead><tr><th>Name</th><th>Channel</th><th>Criteria</th><th></th></tr></thead><tbody>
         {alerts.map((a) => (
           <tr key={a.id} className={a.enabled ? "" : "opacity-50"}>
-            <td>{a.name}</td><td>{a.channel.toLowerCase()}{a.target ? <div className="text-muted text-[11px]">{a.target}</div> : null}</td><td>{describe(a.criteria)}</td>
+            <td>{a.name}</td><td>{a.channel.toLowerCase()}{a.target ? <div className="text-muted text-[13px]">{a.target}</div> : null}</td><td>{describe(a.criteria)}</td>
             <td className="whitespace-nowrap text-right"><button className="btn !py-0.5" onClick={() => test(a)}>Test</button> <button className="btn !py-0.5" onClick={() => toggle(a)}>{a.enabled ? "Pause" : "Resume"}</button> <button className="btn !py-0.5" onClick={() => remove(a)}>Delete</button></td>
           </tr>
         ))}

@@ -35,20 +35,27 @@ export function ApplicationForm({ jobId, app, defaultSourceUrl }: { jobId: strin
     router.refresh();
   }
   return (
-    <form onSubmit={save} className="grid gap-2 text-[13px]">
+    <form onSubmit={save} className="grid gap-3">
       <div className="grid grid-cols-2 gap-2">
-        <div><label className="lbl">Stage</label><select name="stage" defaultValue={app?.stage ?? "SAVED"} className="input">{STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-        <div><label className="lbl">Application date</label><input type="date" name="appliedAt" defaultValue={d(app?.appliedAt)} className="input" /></div>
-        <div><label className="lbl">Resume version</label><input name="resumeVersion" defaultValue={app?.resumeVersion ?? ""} placeholder="e.g. DA-v3-PowerBI" className="input" /></div>
-        <div><label className="lbl">Follow-up reminder</label><input type="date" name="followUpAt" defaultValue={d(app?.followUpAt)} className="input" /></div>
-        <div><label className="lbl">Referral contact</label><input name="referralContact" defaultValue={app?.referralContact ?? ""} className="input" /></div>
-        <div><label className="lbl">Recruiter contact</label><input name="recruiterContact" defaultValue={app?.recruiterContact ?? ""} className="input" /></div>
+        <div><label className="lbl" htmlFor="stage">Status</label><select id="stage" name="stage" defaultValue={app?.stage ?? "SAVED"} className="input">{STAGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        <div><label className="lbl" htmlFor="appliedAt">Applied on</label><input id="appliedAt" type="date" name="appliedAt" defaultValue={d(app?.appliedAt)} className="input" /></div>
       </div>
-      <div><label className="lbl">Interview dates (one per line, YYYY-MM-DDTHH:MM)</label><textarea name="interviewDates" rows={2} defaultValue={(app?.interviewDates ?? []).map(dt).join("\n")} className="input" /></div>
-      <div><label className="lbl">Cover letter</label><textarea name="coverLetter" rows={3} defaultValue={app?.coverLetter ?? ""} className="input" /></div>
-      <div><label className="lbl">Notes</label><textarea name="notes" rows={3} defaultValue={app?.notes ?? ""} className="input" /></div>
-      <div><label className="lbl">Source URL</label><input name="sourceUrl" defaultValue={app?.sourceUrl ?? defaultSourceUrl ?? ""} className="input" /></div>
-      <div className="flex items-center gap-3"><button className="btn btn-primary">Save to tracker</button>{status && <span className="text-muted">{status}</span>}</div>
+      <div><label className="lbl" htmlFor="notes">Notes</label><textarea id="notes" name="notes" rows={2} defaultValue={app?.notes ?? ""} placeholder="Anything to remember" className="input" /></div>
+      <details>
+        <summary className="text-accent text-[14px] font-medium">More details</summary>
+        <div className="grid gap-2 mt-2">
+          <div className="grid grid-cols-2 gap-2">
+            <div><label className="lbl">Follow-up reminder</label><input type="date" name="followUpAt" defaultValue={d(app?.followUpAt)} className="input" /></div>
+            <div><label className="lbl">Resume version</label><input name="resumeVersion" defaultValue={app?.resumeVersion ?? ""} placeholder="e.g. DA-v3" className="input" /></div>
+            <div><label className="lbl">Referral contact</label><input name="referralContact" defaultValue={app?.referralContact ?? ""} className="input" /></div>
+            <div><label className="lbl">Recruiter contact</label><input name="recruiterContact" defaultValue={app?.recruiterContact ?? ""} className="input" /></div>
+          </div>
+          <div><label className="lbl">Interview dates (one per line, YYYY-MM-DDTHH:MM)</label><textarea name="interviewDates" rows={2} defaultValue={(app?.interviewDates ?? []).map(dt).join("\n")} className="input" /></div>
+          <div><label className="lbl">Cover letter</label><textarea name="coverLetter" rows={3} defaultValue={app?.coverLetter ?? ""} className="input" /></div>
+          <div><label className="lbl">Source URL</label><input name="sourceUrl" defaultValue={app?.sourceUrl ?? defaultSourceUrl ?? ""} className="input" /></div>
+        </div>
+      </details>
+      <div className="flex items-center gap-3"><button className="btn btn-primary">Save</button>{status && <span className="small" role="status">{status}</span>}</div>
     </form>
   );
 }

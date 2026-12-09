@@ -19,7 +19,7 @@ export default async function SourcesPage() {
   return (
     <div className="grid gap-4">
       <div>
-        <h1 className="text-xl font-bold">Sources and health</h1>
+        <h1 className="h1">Sources and health</h1>
         <p className="text-muted max-w-3xl">Each source is a separate connector that can be switched on or off. Only official APIs and public feeds are used. Sources marked “not integrated” have no permitted access path today; each one says what access would be needed. Coverage is limited to these sources and the company boards configured below.</p>
       </div>
       {sources.map((s) => {
@@ -30,7 +30,7 @@ export default async function SourcesPage() {
             <div className="flex flex-wrap justify-between gap-3">
               <div>
                 <div className="flex flex-wrap gap-2 items-center">
-                  <h2 className="font-semibold text-base">{s.name}</h2>
+                  <h2 className="h2 text-base">{s.name}</h2>
                   <Badge color={HEALTH[s.health]}>{s.available ? s.health.toLowerCase() : "not integrated"}</Badge>
                   <Badge>{s.kind.toLowerCase().replace("_", " ")}</Badge>
                   <Badge>timestamps: {s.timestampAccuracy}</Badge>
@@ -42,7 +42,7 @@ export default async function SourcesPage() {
               </div>
               {s.available && <SourceControls sourceKey={s.key} enabled={s.enabled} intervalMin={Math.round(s.refreshIntervalSec / 60)} />}
             </div>
-            <div className="grid md:grid-cols-2 gap-3 mt-2 text-[13px]">
+            <div className="grid md:grid-cols-2 gap-3 mt-2 text-[14px]">
               <div><span className="font-medium">Limitations: </span>{s.limitations}</div>
               <div><span className="font-medium">Access required: </span>{s.accessRequirements}{c?.docsUrl && <> · <a className="underline" href={c.docsUrl} target="_blank" rel="noopener noreferrer">docs</a></>}</div>
             </div>

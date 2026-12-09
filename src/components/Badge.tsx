@@ -9,5 +9,5 @@ const COLORS = {
 export type BadgeColor = keyof typeof COLORS;
 
 export function Badge({ color = "gray", children, title }: { color?: BadgeColor; children: React.ReactNode; title?: string }) {
-  return <span title={title} className={`inline-flex items-center gap-1 border rounded-full px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap ${COLORS[color]}`}>{children}</span>;
+  return <span title={title} className={`inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[12.5px] font-medium whitespace-nowrap ${COLORS[color]}`}>{children}</span>;
 }

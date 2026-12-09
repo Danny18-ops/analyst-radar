@@ -1,12 +1,13 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./db";
+import { APPLIED_STAGES } from "./stages";
 import { windowRange } from "./time";
 
 export interface JobFilters {
   posted?: string; from?: string; to?: string;
   q?: string; category?: string; sponsorship?: string; size?: string; includeUnknownSize?: string;
   workplace?: string; direct?: string; location?: string; minScore?: string; minSalary?: string;
-  sort?: string; page?: string; exp?: string; showExcluded?: string; showExpired?: string; company?: string;
+  sort?: string; page?: string; exp?: string; showApplied?: string; showExcluded?: string; showExpired?: string; company?: string;
 }
 
 export type JobPref = { includeStaffing: boolean; minEmployees: number; maxYearsRequired?: number | null };
@@ -88,7 +89,8 @@ export async function queryJobs(userId: string, f: JobFilters, pref?: JobPref | 
   const where = buildJobWhere(f, pref);
   const minScore = f.minScore ? Number(f.minScore) : 0;
   const page = Math.max(1, Number(f.page || 1));
-  const msWhere: Prisma.MatchScoreWhereInput = { userId, job: where, ...(minScore ? { score: { gte: minScore } } : {}) };
+  const job: Prisma.JobWhereInput = f.showApplied === "1" ? where : { AND: [where, { applications: { none: { userId, stage: { in: [...APPLIED_STAGES] } } } }] };
+  const msWhere: Prisma.MatchScoreWhereInput = { userId, job, ...(minScore ? { score: { gte: minScore } } : {}) };
   const [rows, total] = await Promise.all([
     prisma.matchScore.findMany({
       where: msWhere,

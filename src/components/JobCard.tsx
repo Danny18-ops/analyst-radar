@@ -5,6 +5,7 @@ import { timeAgo } from "@/lib/time";
 import { ApplyButton } from "./ApplyButton";
 import { CompanyAvatar } from "./CompanyAvatar";
 import { JobLabels } from "./JobLabels";
+import { JobMenu } from "./JobMenu";
 import { SaveButton } from "./SaveButton";
 import { ScorePill } from "./ScorePill";
 
@@ -42,6 +43,7 @@ export function JobCard({ row, now }: { row: FeedRow; now: Date }) {
       <div className="flex flex-col items-end justify-between gap-3 shrink-0">
         <ScorePill score={row.score} />
         <div className="flex gap-2">
+          <JobMenu jobId={j.id} title={j.title} company={j.company.name} />
           <SaveButton jobId={j.id} saved={j.savedBy.length > 0} compact />
           {preferred && <ApplyButton jobId={j.id} title={j.title} company={j.company.name} url={preferred.applyUrl ?? preferred.url} stage={stage} />}
         </div>

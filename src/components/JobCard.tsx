@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { FeedRow } from "@/lib/jobs-query";
 import { annualize } from "@/lib/extract";
 import { timeAgo } from "@/lib/time";
+import { ApplyButton } from "./ApplyButton";
 import { CompanyAvatar } from "./CompanyAvatar";
 import { JobLabels } from "./JobLabels";
 import { SaveButton } from "./SaveButton";
@@ -42,7 +43,7 @@ export function JobCard({ row, now }: { row: FeedRow; now: Date }) {
         <ScorePill score={row.score} />
         <div className="flex gap-2">
           <SaveButton jobId={j.id} saved={j.savedBy.length > 0} compact />
-          {preferred && <a className="btn btn-primary" href={preferred.applyUrl ?? preferred.url} target="_blank" rel="noopener noreferrer">Apply</a>}
+          {preferred && <ApplyButton jobId={j.id} title={j.title} company={j.company.name} url={preferred.applyUrl ?? preferred.url} stage={stage} />}
         </div>
       </div>
     </article>

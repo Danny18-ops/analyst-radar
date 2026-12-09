@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getSession } from "@/lib/auth";
+import { ApplyPrompt } from "@/components/ApplyPrompt";
 import { NavBar } from "@/components/NavBar";
 import { NotificationPoller } from "@/components/NotificationPoller";
 import "./globals.css";
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <NavBar isAdmin={session.role === "ADMIN"} />
             <main className="mx-auto max-w-6xl px-4 md:px-6 py-6">{children}</main>
             <NotificationPoller />
+            <ApplyPrompt />
           </>
         ) : (
           <main>{children}</main>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplicationForm } from "@/components/ApplicationForm";
+import { ApplyButton } from "@/components/ApplyButton";
 import { Badge } from "@/components/Badge";
 import { CompanyAvatar } from "@/components/CompanyAvatar";
 import { WORK_MODE, salaryText } from "@/components/JobCard";
@@ -60,7 +61,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <div className="mt-3"><JobLabels job={job} company={job.company} now={now} /></div>
           <p className="small mt-3">Posted {timeAgo(job.postedAt, now)}{job.applicationDeadline && <> · Apply by {fmtDate(job.applicationDeadline)}</>}</p>
           <div className="flex flex-wrap gap-2 mt-4">
-            {preferred && <a className="btn btn-primary !px-6 !py-2.5 !text-[15px]" href={preferred.applyUrl ?? preferred.url} target="_blank" rel="noopener noreferrer">Apply on {preferred.isCompanyCareerPage ? "company site" : preferred.source.name} ↗</a>}
+            {preferred && <ApplyButton jobId={job.id} title={job.title} company={job.company.name} url={preferred.applyUrl ?? preferred.url} stage={app?.stage} className="btn btn-primary !px-6 !py-2.5 !text-[15px]">Apply on {preferred.isCompanyCareerPage ? "company site" : preferred.source.name} ↗</ApplyButton>}
             <SaveButton jobId={job.id} saved={job.savedBy.length > 0} />
           </div>
         </div>

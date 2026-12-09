@@ -32,7 +32,11 @@ async function main() {
 
   // Sources
   for (const c of CONNECTORS) {
-    const enabledByDefault = c.kind === "MOCK" ? DEMO : c.available && !c.requiresCredentials;
+    // Credentialed sources (Adzuna, USAJobs) switch on by themselves once their keys are in .env.
+    const hasCreds = c.available && c.requiresCredentials && c.requiredEnv.length > 0 && c.requiredEnv.every((k) => !!process.env[k]);
+    const enabledByDefault = c.kind === "MOCK" ? DEMO : (c.available && !c.requiresCredentials) || hasCreds;
+    const existing = await prisma.source.findUnique({ where: { key: c.key }, select: { lastRunAt: true } });
+    const firstEnable = hasCreds && existing && !existing.lastRunAt ? { enabled: true, health: "OK" as const } : {};
     await prisma.source.upsert({
       where: { key: c.key },
       create: {
@@ -40,7 +44,7 @@ async function main() {
         health: c.available ? (enabledByDefault ? "OK" : "DISABLED") : "UNAVAILABLE", refreshIntervalSec: c.defaultIntervalSec, rateLimitPerMin: c.rateLimitPerMin,
         timestampAccuracy: c.timestampAccuracy, limitations: c.limitations, accessRequirements: c.accessRequirements,
       },
-      update: { name: c.name, available: c.available, limitations: c.limitations, accessRequirements: c.accessRequirements, timestampAccuracy: c.timestampAccuracy },
+      update: { ...firstEnable, name: c.name, available: c.available, limitations: c.limitations, accessRequirements: c.accessRequirements, timestampAccuracy: c.timestampAccuracy },
     });
   }
 

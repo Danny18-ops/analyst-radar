@@ -74,7 +74,7 @@ export function SortSelect({ f, exp }: { f: JobFilters; exp: number | null }) {
 
 /** Everything else, folded away by default. */
 export function MoreFilters({ f, categories, defaultSize }: { f: JobFilters; categories: string[]; defaultSize: number }) {
-  const advanced = ["category", "from", "to", "minScore", "minSalary", "direct", "showExpired", "includeUnknownSize"].some((k) => f[k as keyof JobFilters]);
+  const advanced = ["category", "from", "to", "minScore", "minSalary", "direct", "showExpired", "includeUnknownSize", "showApplied"].some((k) => f[k as keyof JobFilters]);
   return (
     <details className="card" open={advanced}>
       <summary className="px-4 py-3 flex items-center justify-between font-semibold text-[15px]">
@@ -133,6 +133,7 @@ export function MoreFilters({ f, categories, defaultSize }: { f: JobFilters; cat
           <label className="flex items-center gap-2"><input type="checkbox" name="direct" value="1" defaultChecked={f.direct === "1"} /> Direct employers only</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="includeUnknownSize" value="0" defaultChecked={f.includeUnknownSize === "0"} /> Hide companies with unknown size</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="showExpired" value="1" defaultChecked={f.showExpired === "1"} /> Include closed postings</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="showApplied" value="1" defaultChecked={f.showApplied === "1"} /> Show jobs I’ve already applied to</label>
         </div>
         <div className="sm:col-span-2 flex gap-2 items-end justify-end">
           <Link href="/jobs" className="btn btn-ghost">Clear all</Link>

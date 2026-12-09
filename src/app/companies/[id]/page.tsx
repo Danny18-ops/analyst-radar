@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { ApplyButton } from "@/components/ApplyButton";
 import { SponsorshipBadge } from "@/components/JobLabels";
+import { JobMenu } from "@/components/JobMenu";
+import { APPLIED_STAGES } from "@/lib/stages";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { companyHiringActivity, sizeLabel } from "@/lib/hiring";
@@ -18,7 +21,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   const now = new Date();
   const [activity, jobs] = await Promise.all([
     companyHiringActivity(id, now),
-    prisma.job.findMany({ where: { companyId: id, isExpired: false }, orderBy: [{ isRelevant: "desc" }, { postedAt: { sort: "desc", nulls: "last" } }], take: 60, include: { matchScores: { where: { userId: user.id } } } }),
+    prisma.job.findMany({ where: { companyId: id, isExpired: false, applications: { none: { userId: user.id, stage: { in: [...APPLIED_STAGES] } } } }, orderBy: [{ isRelevant: "desc" }, { postedAt: { sort: "desc", nulls: "last" } }], take: 60, include: { matchScores: { where: { userId: user.id } }, sources: { orderBy: { isPreferred: "desc" }, take: 1 } } }),
   ]);
   const large = (c.employeeMin ?? 0) >= 500;
   const careers = c.careersUrl ?? c.website;
@@ -79,12 +82,14 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
 
       <div className="card p-4">
         <h2 className="h2 mb-2">Open roles we track ({jobs.length})</h2>
-        <table className="tbl"><thead><tr><th>Title</th><th>Location</th><th>Posted</th><th>Sponsorship</th><th>Match</th></tr></thead><tbody>
+        <p className="small mb-2">Jobs you’ve applied to are hidden here. Find them in My jobs → Applied.</p>
+        <table className="tbl"><thead><tr><th>Title</th><th>Location</th><th>Posted</th><th>Sponsorship</th><th>Match</th><th></th></tr></thead><tbody>
           {jobs.map((j) => (
             <tr key={j.id} className={j.isRelevant ? "" : "opacity-55"}>
               <td><Link className="hover:text-accent" href={`/jobs/${j.id}`}>{j.title}</Link>{!j.isRelevant && <span className="text-muted text-[13px]"> · {j.excludedReason ?? "not relevant"}</span>}</td>
               <td className="text-muted">{j.location}</td><td className="text-muted">{timeAgo(j.postedAt, now)}</td>
               <td><SponsorshipBadge status={j.sponsorshipStatus} /></td><td>{j.matchScores[0]?.score ?? "—"}</td>
+              <td><div className="flex gap-2 justify-end">{j.sources[0] && <ApplyButton jobId={j.id} title={j.title} company={c.name} url={j.sources[0].applyUrl ?? j.sources[0].url} className="btn btn-primary !py-1.5" />}<JobMenu jobId={j.id} title={j.title} company={c.name} /></div></td>
             </tr>
           ))}
         </tbody></table>

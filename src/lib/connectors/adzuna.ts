@@ -24,7 +24,7 @@ export const adzuna: Connector = {
   available: true,
   requiresCredentials: true,
   requiredEnv: ["ADZUNA_APP_ID", "ADZUNA_APP_KEY"],
-  defaultIntervalSec: 1800,
+  defaultIntervalSec: 3600, // 8 searches per run keeps a day of hourly runs inside the free-tier call quota
   rateLimitPerMin: 20,
   timestampAccuracy: "exact",
   usesTargets: false,

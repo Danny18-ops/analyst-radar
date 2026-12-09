@@ -3,8 +3,8 @@ import { CompanyAvatar } from "@/components/CompanyAvatar";
 import { JobCard } from "@/components/JobCard";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { queryJobs } from "@/lib/jobs-query";
-import { APP_TZ, startOfToday } from "@/lib/time";
+import { buildJobWhere, queryJobs } from "@/lib/jobs-query";
+import { APP_TZ } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +25,14 @@ function greeting(now: Date) {
 export default async function Home() {
   const user = await requireUser();
   const now = new Date();
-  const base = { isRelevant: true, isExpired: false } as const;
+  const pref = user.preference;
+  const count = (f: Record<string, string>) => prisma.job.count({ where: buildJobWhere(f, pref) });
   const [h1, today, spons, applied, top, activeCos, followUps] = await Promise.all([
-    prisma.job.count({ where: { ...base, postedAt: { gte: new Date(now.getTime() - 3600e3) } } }),
-    prisma.job.count({ where: { ...base, postedAt: { gte: startOfToday(now) } } }),
-    prisma.job.count({ where: { ...base, sponsorshipStatus: "AVAILABLE" } }),
+    count({ posted: "1h" }),
+    count({ posted: "today" }),
+    count({ sponsorship: "available" }),
     prisma.application.count({ where: { userId: user.id, stage: { in: ["APPLIED", "REFERRAL_REQUESTED", "RECRUITER_CONTACTED", "INTERVIEW_SCHEDULED", "OFFER"] } } }),
-    queryJobs(user.id, { posted: "3d", sort: "match" }, user.preference),
+    queryJobs(user.id, { posted: "3d", sort: "match" }, pref),
     prisma.company.findMany({ where: { recentAnalystOpenings: { gt: 0 }, isStaffing: false, employeeMin: { gte: 500 } }, orderBy: [{ recentAnalystOpenings: "desc" }], take: 6 }),
     prisma.application.findMany({ where: { userId: user.id, followUpAt: { lte: new Date(now.getTime() + 864e5) }, stage: { notIn: ["REJECTED", "ARCHIVED", "OFFER"] } }, include: { job: { include: { company: true } } }, take: 3 }),
   ]);

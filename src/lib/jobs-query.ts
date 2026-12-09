@@ -6,8 +6,19 @@ export interface JobFilters {
   posted?: string; from?: string; to?: string;
   q?: string; category?: string; sponsorship?: string; size?: string; includeUnknownSize?: string;
   workplace?: string; direct?: string; location?: string; minScore?: string; minSalary?: string;
-  sort?: string; page?: string; showExcluded?: string; showExpired?: string; company?: string;
+  sort?: string; page?: string; exp?: string; showExcluded?: string; showExpired?: string; company?: string;
 }
+
+export type JobPref = { includeStaffing: boolean; minEmployees: number; maxYearsRequired?: number | null };
+
+/** Experience filter value in effect: a URL value wins over the profile default. null means show all. */
+export function effectiveExp(f: { exp?: string }, pref?: JobPref | null): number | null {
+  if (f.exp === "any") return null;
+  if (f.exp && !isNaN(Number(f.exp))) return Number(f.exp);
+  return pref?.maxYearsRequired ?? null;
+}
+
+export const SENIOR_LEVELS = ["Senior", "Senior / Lead"];
 
 export const SORTS: Record<string, string> = {
   newest: "Newest first",
@@ -19,7 +30,7 @@ export const SORTS: Record<string, string> = {
   remote: "Remote-first",
 };
 
-export function buildJobWhere(f: JobFilters, pref?: { includeStaffing: boolean; minEmployees: number } | null): Prisma.JobWhereInput {
+export function buildJobWhere(f: JobFilters, pref?: JobPref | null): Prisma.JobWhereInput {
   const and: Prisma.JobWhereInput[] = [];
   if (f.showExpired !== "1") and.push({ isExpired: false });
   if (f.showExcluded === "1") {
@@ -49,6 +60,11 @@ export function buildJobWhere(f: JobFilters, pref?: { includeStaffing: boolean; 
   }
   if (f.workplace && ["REMOTE", "HYBRID", "ONSITE"].includes(f.workplace)) and.push({ workplaceType: f.workplace as "REMOTE" });
   if (f.location) and.push({ OR: [{ location: { contains: f.location, mode: "insensitive" } }, { state: f.location.toUpperCase() }] });
+  const maxYears = effectiveExp(f, pref);
+  if (maxYears != null) {
+    and.push({ OR: [{ experienceLevel: null }, { experienceLevel: { notIn: SENIOR_LEVELS } }] });
+    and.push({ OR: [{ minYears: null }, { minYears: { lte: maxYears } }] });
+  }
   if (f.minSalary) and.push({ salaryMax: { gte: Number(f.minSalary) } });
   return { AND: and };
 }
@@ -68,7 +84,7 @@ export function buildOrder(sort?: string): Prisma.MatchScoreOrderByWithRelationI
 
 export const PAGE_SIZE = 40;
 
-export async function queryJobs(userId: string, f: JobFilters, pref?: { includeStaffing: boolean; minEmployees: number } | null) {
+export async function queryJobs(userId: string, f: JobFilters, pref?: JobPref | null) {
   const where = buildJobWhere(f, pref);
   const minScore = f.minScore ? Number(f.minScore) : 0;
   const page = Math.max(1, Number(f.page || 1));

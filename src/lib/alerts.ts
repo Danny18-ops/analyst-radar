@@ -1,3 +1,4 @@
+import { SENIOR_LEVELS } from "./jobs-query";
 import type { Alert, Company, Job, MatchScore, Prisma } from "@prisma/client";
 import nodemailer from "nodemailer";
 import { prisma } from "./db";
@@ -25,6 +26,13 @@ export function jobMatchesAlert(job: JobWith, c: AlertCriteria, relevantOpenings
   if (c.location && !job.location.toLowerCase().includes(c.location.toLowerCase()) && !(c.location.toLowerCase() === "remote" && job.workplaceType === "REMOTE")) return false;
   if (c.minScore && (job.matchScores[0]?.score ?? 0) < c.minScore) return false;
   return true;
+}
+
+/** Same rule as the job feed's experience filter: no senior/manager titles, and no more than maxYears required. */
+export function fitsExperience(job: { experienceLevel: string | null; minYears: number | null }, maxYears: number | null): boolean {
+  if (maxYears == null) return true;
+  if (job.experienceLevel && SENIOR_LEVELS.includes(job.experienceLevel)) return false;
+  return job.minYears == null || job.minYears <= maxYears;
 }
 
 function appUrl(path: string) {
@@ -76,7 +84,8 @@ export async function evaluateAlerts(now = new Date()): Promise<number> {
     for (const cId of new Set(jobs.map((j) => j.companyId))) {
       openings.set(cId, await prisma.job.count({ where: { companyId: cId, isRelevant: true, isExpired: false, postedAt: { gte: weekAgo } } }));
     }
-    const matches = jobs.filter((j) => !delivered.has(j.id) && jobMatchesAlert(j, alert.criteria as AlertCriteria, openings.get(j.companyId) ?? 0, now));
+    const pref = await prisma.userPreference.findUnique({ where: { userId: alert.userId }, select: { maxYearsRequired: true } });
+    const matches = jobs.filter((j) => !delivered.has(j.id) && fitsExperience(j, pref?.maxYearsRequired ?? null) && jobMatchesAlert(j, alert.criteria as AlertCriteria, openings.get(j.companyId) ?? 0, now));
     if (!matches.length) continue;
     let status = "SENT", error: string | null = null;
     try {

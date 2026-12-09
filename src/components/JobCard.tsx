@@ -34,6 +34,7 @@ export function JobCard({ row, now }: { row: FeedRow; now: Date }) {
         <div className="mt-2.5"><JobLabels job={j} company={j.company} now={now} /></div>
         <div className="small mt-2.5" title={j.postedAt?.toISOString()}>
           Posted {timeAgo(j.postedAt, now)}
+          {j.minYears != null && <> · {j.minYears}{j.maxYears ? `–${j.maxYears}` : "+"} yrs experience</>}
           {stage && <span className="text-accent font-medium"> · {stage.replace(/_/g, " ").toLowerCase()}</span>}
         </div>
       </div>

@@ -3,7 +3,7 @@ import { MoreFilters, SearchBar, SortSelect, jobsHref } from "@/components/Filte
 import { JobCard } from "@/components/JobCard";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { queryJobs, type JobFilters } from "@/lib/jobs-query";
+import { effectiveExp, queryJobs, type JobFilters } from "@/lib/jobs-query";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       <MoreFilters f={f} categories={cats.map((c) => c.name)} defaultSize={user.preference?.minEmployees ?? 100} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
-        <p className="meta"><strong className="text-ink">{res.total.toLocaleString()}</strong> {res.total === 1 ? "job" : "jobs"}{f.q ? <> for “{f.q}”</> : null}</p>
-        <SortSelect f={f} />
+        <p className="meta"><strong className="text-ink">{res.total.toLocaleString()}</strong> {res.total === 1 ? "job" : "jobs"}{f.q ? <> for “{f.q}”</> : null}{effectiveExp(f, user.preference) != null && <span className="small"> · senior and manager roles hidden</span>}</p>
+        <SortSelect f={f} exp={effectiveExp(f, user.preference)} />
       </div>
 
       <div className="grid gap-3">
@@ -32,7 +32,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       {res.rows.length === 0 && (
         <div className="card p-8 text-center">
           <p className="h3">No jobs match these filters</p>
-          <p className="meta mt-1">Try a longer time window or a smaller company size.</p>
+          <p className="meta mt-1">Try a longer time window, a smaller company size, or a wider experience range.</p>
           <Link href="/jobs" className="btn mt-4">Clear filters</Link>
         </div>
       )}

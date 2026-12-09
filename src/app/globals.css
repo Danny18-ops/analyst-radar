@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Day/night: the theme follows <html data-theme>, set before first paint by the script in layout.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   --bg: #f5f6f8;
   --panel: #ffffff;
@@ -22,17 +25,16 @@
   --color-accent-soft: var(--accent-soft);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --panel: #181b21;
-    --ink: #eceef2;
-    --ink-2: #c4c8d0;
-    --muted: #9aa0ab;
-    --line: #2a2e36;
-    --accent: #7ea2ff;
-    --accent-soft: #1d2740;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --panel: #181b21;
+  --ink: #eceef2;
+  --ink-2: #c4c8d0;
+  --muted: #9aa0ab;
+  --line: #2a2e36;
+  --accent: #7ea2ff;
+  --accent-soft: #1d2740;
 }
 
 html, body { background: var(--bg); color: var(--ink); }
@@ -69,3 +71,5 @@ table.tbl th { text-align: left; font-weight: 600; font-size: 13px; color: var(-
 table.tbl td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
+
+:root[data-theme="dark"] .btn-primary { color: #0b1020; }

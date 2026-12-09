@@ -53,11 +53,18 @@ function Toggle({ f, k, v, label }: { f: JobFilters; k: keyof JobFilters; v: str
   return <Link href={jobsHref(f, { [k]: on ? undefined : v })} className={`chip ${on ? "chip-on" : ""}`} aria-current={on || undefined}>{on && "✓ "}{label}</Link>;
 }
 
-export function SortSelect({ f }: { f: JobFilters }) {
+export const EXP_OPTIONS: [string, string][] = [["any", "Any experience"], ["1", "0–1 years"], ["2", "Up to 2 years"], ["3", "Up to 3 years"], ["5", "Up to 5 years"]];
+
+/** Experience + sort, applied as soon as either changes. */
+export function SortSelect({ f, exp }: { f: JobFilters; exp: number | null }) {
   return (
-    <form method="get" action="/jobs" className="flex items-center gap-2">
-      {Object.entries(f).filter(([k, v]) => v && !["sort", "page"].includes(k)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <label htmlFor="sort" className="small">Sort by</label>
+    <form method="get" action="/jobs" className="flex flex-wrap items-center gap-2">
+      {Object.entries(f).filter(([k, v]) => v && !["sort", "exp", "page"].includes(k)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+      <label htmlFor="exp" className="small">Experience</label>
+      <AutoSubmitSelect id="exp" name="exp" defaultValue={exp == null ? "any" : String(exp)} className="input !w-auto !py-1.5 !text-[14px]">
+        {EXP_OPTIONS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      </AutoSubmitSelect>
+      <label htmlFor="sort" className="small ml-2">Sort by</label>
       <AutoSubmitSelect id="sort" name="sort" defaultValue={f.sort ?? "newest"} className="input !w-auto !py-1.5 !text-[14px]">
         {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </AutoSubmitSelect>
@@ -77,6 +84,7 @@ export function MoreFilters({ f, categories, defaultSize }: { f: JobFilters; cat
         {f.q && <input type="hidden" name="q" value={f.q} />}
         {f.location && <input type="hidden" name="location" value={f.location} />}
         {f.sort && <input type="hidden" name="sort" value={f.sort} />}
+        {f.exp && <input type="hidden" name="exp" value={f.exp} />}
         <div>
           <label className="lbl" htmlFor="category">Role type</label>
           <select id="category" name="category" defaultValue={f.category ?? ""} className="input">

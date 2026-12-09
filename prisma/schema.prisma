@@ -114,6 +114,7 @@ model UserPreference {
   needsSponsorship   Boolean  @default(true)
   includeStaffing    Boolean  @default(false)
   minEmployees       Int      @default(100) // 0 = any size
+  maxYearsRequired   Int?     @default(3) // hide jobs asking for more years, plus senior/manager titles; null = show all
   preferredLocations String[] @default([])
   remoteOk           Boolean  @default(true)
   minSalary          Int?
